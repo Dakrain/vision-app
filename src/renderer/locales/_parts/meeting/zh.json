@@ -79,7 +79,14 @@
       "time_zone": "时区",
       "topic": "会议主题",
       "topic_placeholder": "输入会议主题",
-      "waiting_room": "启用等候室"
+      "waiting_room": "启用等候室",
+      "room_id": "房间号（可选）",
+      "room_id_placeholder": "留空则随机生成。4–20 位字母或数字",
+      "room_id_invalid": "房间号须为 4–20 位字母（A–Z）或数字",
+      "room_id_taken": "该房间号已被使用，请换一个",
+      "permanent": "固定房间",
+      "permanent_desc": "房间永不结束：持有房间号和密码的人随时可以加入。",
+      "permanent_switch": "保持房间开放"
     },
     "detail": {
       "copy": "复制",
@@ -407,6 +414,15 @@
       "opening": "正在打开白板…",
       "title": "白板 · {name}",
       "view_only": "仅查看"
+    },
+    "ticker": {
+      "menu": "滚动字幕",
+      "title": "屏幕滚动字幕",
+      "hint": "会议中的所有人都会在屏幕底部看到这段滚动文字。",
+      "placeholder": "例如：欢迎参加今天的聚会",
+      "show": "显示",
+      "turn_off": "关闭滚动字幕",
+      "save_failed": "无法保存滚动字幕，请重试。"
     }
   }
 }

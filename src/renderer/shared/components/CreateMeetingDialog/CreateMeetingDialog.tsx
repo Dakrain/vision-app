@@ -1,6 +1,8 @@
 import Icon from '@/assets/svg/icons';
+import { apiErrorCode } from '@/shared/network/apiError';
 import { MeetingRole } from '@/shared/types/meeting';
 import type { User } from '@/shared/types/user';
+import { normalizeRoomKey } from '@/shared/utils/meetingBranding';
 import {
   formatFreeSpace,
   getRecordingFolder,
@@ -116,6 +118,10 @@ export function CreateMeetingDialog({
   }, [tab, open]);
   const [title, setTitle] = useState('');
   const [password, setPassword] = useState('');
+  // Typed room ID ('' = the server makes one up) and "never ends".
+  const [roomKey, setRoomKey] = useState('');
+  const [roomKeyError, setRoomKeyError] = useState('');
+  const [permanent, setPermanent] = useState(false);
   const [startDate, setStartDate] = useState<Dayjs | null>(null);
   const [startClock, setStartClock] = useState<Dayjs | null>(null);
   const [invitees, setInvitees] = useState<User[]>([]);
@@ -159,6 +165,9 @@ export function CreateMeetingDialog({
     setTab('info');
     setTitle('');
     setPassword('');
+    setRoomKey('');
+    setRoomKeyError('');
+    setPermanent(false);
     setStartDate(null);
     setStartClock(null);
     setInvitees([]);
@@ -179,9 +188,17 @@ export function CreateMeetingDialog({
   };
 
   const startTime = pickedStartTime(startDate, startClock);
-  const isScheduled = startTime !== undefined && startTime * 1000 > Date.now();
+  // A permanent room starts now (the server ignores a start time for it).
+  const isScheduled =
+    !permanent && startTime !== undefined && startTime * 1000 > Date.now();
 
   const handleSubmit = async () => {
+    const typedKey = normalizeRoomKey(roomKey);
+    if ('error' in typedKey) {
+      setTab('info');
+      setRoomKeyError(t('meeting.create.room_id_invalid'));
+      return;
+    }
     if (schedule && !isScheduled) {
       setTab('info');
       notification.warning({
@@ -200,6 +217,8 @@ export function CreateMeetingDialog({
               ? t('meeting.setup.default_title_of', { name: user.fullName })
               : t('meeting.setup.default_title')),
           password: password.trim(),
+          meetingKey: typedKey.key || undefined,
+          isPermanent: permanent ? 1 : 0,
           // 0/absent = start right away.
           startTime: isScheduled ? startTime : undefined,
           limitUser,
@@ -241,7 +260,17 @@ export function CreateMeetingDialog({
         // justCreated: cancelling in the lobby removes it again.
         navigate(`/meeting/lobby`, { state: { meetingId, justCreated: true } });
       }
-    } catch (_) {
+    } catch (error) {
+      const code = apiErrorCode(error);
+      if (code === 'e_meeting_key_taken' || code === 'e_meeting_key_invalid') {
+        setTab('info');
+        setRoomKeyError(
+          code === 'e_meeting_key_taken'
+            ? t('meeting.create.room_id_taken')
+            : t('meeting.create.room_id_invalid'),
+        );
+        return;
+      }
       notification.error({
         message: isScheduled
           ? t('meeting.create.schedule_failed')
@@ -275,6 +304,26 @@ export function CreateMeetingDialog({
           value={password}
           onChange={(e) => setPassword(e.target.value)}
         />
+      </label>
+      <label className="setup-field" htmlFor="setup-room-id">
+        <span>{t('meeting.create.room_id')}</span>
+        <input
+          id="setup-room-id"
+          className="setup-input"
+          placeholder={t('meeting.create.room_id_placeholder')}
+          value={roomKey}
+          maxLength={20}
+          aria-invalid={!!roomKeyError}
+          onChange={(e) => {
+            setRoomKey(e.target.value.toUpperCase());
+            setRoomKeyError('');
+          }}
+        />
+        {roomKeyError && (
+          <small className="setup-error" role="alert">
+            {roomKeyError}
+          </small>
+        )}
       </label>
       <div className="setup-field">
         <span>{t('meeting.create.start_time')}</span>
@@ -372,6 +421,16 @@ export function CreateMeetingDialog({
             onChange={setAllowRejoin}
           />
         </div>
+      </Section>
+      <Section
+        title={t('meeting.create.permanent')}
+        description={t('meeting.create.permanent_desc')}
+      >
+        <SwitchRow
+          label={t('meeting.create.permanent_switch')}
+          checked={permanent}
+          onChange={setPermanent}
+        />
       </Section>
       <Section
         title={t('meeting.create.co_host')}

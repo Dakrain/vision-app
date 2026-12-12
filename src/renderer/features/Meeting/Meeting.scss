@@ -88,6 +88,8 @@
       overflow-y: auto;
       flex: 1;
       min-width: 0;
+      // MeetingBranding (logo + ticker) sits over the stage.
+      position: relative;
     }
 
 

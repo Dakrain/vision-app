@@ -79,7 +79,14 @@
       "time_zone": "Múi giờ",
       "topic": "Chủ đề cuộc họp",
       "topic_placeholder": "Nhập chủ đề cuộc họp",
-      "waiting_room": "Kích hoạt phòng chờ xét duyệt"
+      "waiting_room": "Kích hoạt phòng chờ xét duyệt",
+      "room_id": "ID phòng (tuỳ chọn)",
+      "room_id_placeholder": "Để trống để tạo ngẫu nhiên. 4–20 chữ cái hoặc số",
+      "room_id_invalid": "ID phòng chỉ gồm 4–20 chữ cái (không dấu) hoặc số",
+      "room_id_taken": "ID phòng này đã có người dùng. Hãy chọn ID khác",
+      "permanent": "Phòng cố định",
+      "permanent_desc": "Phòng không bao giờ kết thúc: ai có ID và mật khẩu đều vào được bất kỳ lúc nào.",
+      "permanent_switch": "Giữ phòng luôn mở"
     },
     "detail": {
       "copy": "Copy",
@@ -407,6 +414,15 @@
       "opening": "Đang mở bảng trắng…",
       "title": "Bảng trắng · {name}",
       "view_only": "Chỉ xem"
+    },
+    "ticker": {
+      "menu": "Chữ chạy",
+      "title": "Chữ chạy trên màn hình",
+      "hint": "Mọi người trong cuộc họp sẽ thấy dòng chữ này chạy ở cuối màn hình.",
+      "placeholder": "VD: Chào mừng quý vị đến với buổi lễ hôm nay",
+      "show": "Hiển thị",
+      "turn_off": "Tắt chữ chạy",
+      "save_failed": "Không lưu được chữ chạy. Hãy thử lại."
     }
   }
 }

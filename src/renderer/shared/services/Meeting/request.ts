@@ -22,6 +22,10 @@ export interface CreateMeetingRequest {
   isRecording?: number;
   multipleShareScreen?: number;
   allowLivestream?: number;
+  /** Typed room ID (letters/digits, 4..20); absent = generated. */
+  meetingKey?: string;
+  /** 1 = permanent room: never ends, open any time. */
+  isPermanent?: number;
   invite?: Invite[];
 }
 

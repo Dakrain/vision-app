@@ -1,0 +1,57 @@
+.meeting-branding {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: 5;
+  overflow: hidden;
+
+  &-logo {
+    position: absolute;
+    // Inside the stage's rounded frame (it sits ~32px in).
+    top: 44px;
+    right: 48px;
+    width: 56px;
+    height: auto;
+    opacity: 0.85;
+    filter: drop-shadow(0 1px 2px rgba(0, 0, 0, 0.5));
+  }
+
+  &-ticker {
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    height: 36px;
+    display: flex;
+    align-items: center;
+    overflow: hidden;
+    background: rgba(198, 18, 32, 0.88);
+    box-shadow: 0 -1px 4px rgba(0, 0, 0, 0.35);
+  }
+
+  &-ticker-text {
+    display: inline-block;
+    padding-left: 100%;
+    white-space: nowrap;
+    color: #fff !important;
+    font-size: 16px;
+    font-weight: 600;
+    line-height: 36px;
+    animation: meeting-ticker var(--ticker-duration, 12s) linear infinite;
+  }
+}
+
+@keyframes meeting-ticker {
+  from {
+    transform: translateX(0);
+  }
+  to {
+    transform: translateX(-100%);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .meeting-branding-ticker-text {
+    animation-duration: calc(var(--ticker-duration, 12s) * 2);
+  }
+}

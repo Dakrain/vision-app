@@ -53,6 +53,10 @@ export interface Room {
   muteAllVideo?: number;
   muteAllChat?: number;
   allowLivestream?: number;
+  /** Scrolling text everyone sees ('' / absent = none). */
+  ticker?: string;
+  /** 1 = permanent room: "end for everyone" only empties it. */
+  isPermanent?: number;
 }
 
 /** What plain members may do in a room; host/co-host may always. */
@@ -64,6 +68,8 @@ export type RoomSettings = Pick<
   | 'isRecording'
   | 'multipleShareScreen'
   | 'allowLivestream'
+  | 'ticker'
+  | 'isPermanent'
 >;
 
 export interface RoomPermissions {

@@ -52,6 +52,8 @@ import { ShareScreenDialog } from './components/ShareScreenDialog/ShareScreenDia
 import { DeviceSettingsDialog } from './components/DeviceSettingsDialog/DeviceSettingsDialog';
 import { MEETING_USER_TABS } from './constants';
 import { RoomPermissions } from './components/RoomPermissions/RoomPermissions';
+import { MeetingBranding } from './components/MeetingBranding/MeetingBranding';
+import { TickerDialog } from './components/MeetingBranding/TickerDialog';
 import { selectChats } from './store/selector';
 import './Meeting.scss';
 import {
@@ -73,6 +75,7 @@ const Whiteboard = lazy(() => import('./components/Whiteboard/Whiteboard'));
 function Meeting() {
   const { t } = useTranslation();
   const [openDeviceSettings, setOpenDeviceSettings] = useState(false);
+  const [openTickerDialog, setOpenTickerDialog] = useState(false);
   const [openShareScreenDialog, setOpenShareScreenDialog] = useState(false);
   const [openEmojiPicker, setOpenEmojiPicker] = useState(false);
   const [openVirtualBackgroundDialog, setOpenVirtualBackgroundDialog] =
@@ -141,6 +144,7 @@ function Meeting() {
     permissions,
     roomSettings,
     updateRoomSettings,
+    updateTicker,
     livestreamSignal,
     sendLivestreamState,
     meetingId,
@@ -1045,6 +1049,7 @@ function Meeting() {
               className={`meeting-body-grid ${showChat || showMeetingUser ? 'visible' : ''}`}
             >
               {renderUsers}
+              <MeetingBranding ticker={roomSettings?.ticker} />
             </div>
           ) : (
             <div className="meeting-connecting">
@@ -1247,9 +1252,13 @@ function Meeting() {
                     key: 'virtualBackground',
                     label: t('meeting.toolbar.background'),
                   },
+                  ...(canManageMembers
+                    ? [{ key: 'ticker', label: t('meeting.ticker.menu') }]
+                    : []),
                 ],
                 onClick: ({ key }) => {
                   if (key === 'devices') setOpenDeviceSettings(true);
+                  if (key === 'ticker') setOpenTickerDialog(true);
                   if (key === 'virtualBackground') {
                     setOpenVirtualBackgroundDialog(true);
                   }
@@ -1311,6 +1320,12 @@ function Meeting() {
         <DeviceSettingsDialog
           open={openDeviceSettings}
           onClose={() => setOpenDeviceSettings(false)}
+        />
+        <TickerDialog
+          open={openTickerDialog}
+          value={roomSettings?.ticker ?? ''}
+          onSave={updateTicker}
+          onClose={() => setOpenTickerDialog(false)}
         />
         <ShareScreenDialog
           open={openShareScreenDialog}

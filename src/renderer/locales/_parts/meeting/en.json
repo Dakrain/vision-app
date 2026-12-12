@@ -79,7 +79,14 @@
       "time_zone": "Time zone",
       "topic": "Meeting topic",
       "topic_placeholder": "Enter a meeting topic",
-      "waiting_room": "Enable waiting room"
+      "waiting_room": "Enable waiting room",
+      "room_id": "Room ID (optional)",
+      "room_id_placeholder": "Leave empty for a random one. 4–20 letters or digits",
+      "room_id_invalid": "A room ID is 4–20 letters (A–Z) or digits",
+      "room_id_taken": "This room ID is taken. Please pick another",
+      "permanent": "Permanent room",
+      "permanent_desc": "The room never ends: anyone with the ID and password can join at any time.",
+      "permanent_switch": "Keep the room open"
     },
     "detail": {
       "copy": "Copy",
@@ -407,6 +414,15 @@
       "opening": "Opening the whiteboard…",
       "title": "Whiteboard · {name}",
       "view_only": "View only"
+    },
+    "ticker": {
+      "menu": "Ticker",
+      "title": "On-screen ticker",
+      "hint": "Everyone in the meeting sees this text scrolling along the bottom.",
+      "placeholder": "E.g. Welcome to today's service",
+      "show": "Show",
+      "turn_off": "Turn off ticker",
+      "save_failed": "Couldn't save the ticker. Please try again."
     }
   }
 }

@@ -1181,6 +1181,8 @@ export const useMeeting = () => {
     isRecording: room?.isRecording,
     multipleShareScreen: room?.multipleShareScreen,
     allowLivestream: room?.allowLivestream,
+    ticker: room?.ticker ?? '',
+    isPermanent: room?.isPermanent,
   });
   const updateRoomSettings = useCallback(
     async (change: RoomSettings) => {
@@ -1192,6 +1194,11 @@ export const useMeeting = () => {
       sendAction('SETTINGS_CHANGED');
     },
     [meetingId, sendAction],
+  );
+  // The ticker rides on the same update + SETTINGS_CHANGED refetch.
+  const updateTicker = useCallback(
+    (text: string) => updateRoomSettings({ ticker: text }),
+    [updateRoomSettings],
   );
   const reloadRoomSettings = useCallback(() => {
     MeetingService.fetchMeetingDetail(Number(meetingId))
@@ -1892,6 +1899,7 @@ export const useMeeting = () => {
     permissions,
     roomSettings,
     updateRoomSettings,
+    updateTicker,
     livestreamSignal,
     sendLivestreamState,
     startSharingScreen,
