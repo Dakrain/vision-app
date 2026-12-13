@@ -151,7 +151,8 @@
       "start_failed": "Không bắt đầu được cuộc họp",
       "tab_live": "Live",
       "tab_upcoming": "Sắp diễn ra",
-      "topic": "Chủ đề cuộc họp"
+      "topic": "Chủ đề cuộc họp",
+      "permanent": "Phòng cố định"
     },
     "livestream": {
       "add": "+ Thêm nơi phát",

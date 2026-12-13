@@ -305,8 +305,10 @@ export function CreateMeetingDialog({
           onChange={(e) => setPassword(e.target.value)}
         />
       </label>
-      <label className="setup-field" htmlFor="setup-room-id">
-        <span>{t('meeting.create.room_id')}</span>
+      {/* The message sits outside the label: inside, it became part of the
+          field's accessible name. */}
+      <div className="setup-field">
+        <label htmlFor="setup-room-id">{t('meeting.create.room_id')}</label>
         <input
           id="setup-room-id"
           className="setup-input"
@@ -314,17 +316,18 @@ export function CreateMeetingDialog({
           value={roomKey}
           maxLength={20}
           aria-invalid={!!roomKeyError}
+          aria-describedby={roomKeyError ? 'setup-room-id-error' : undefined}
           onChange={(e) => {
             setRoomKey(e.target.value.toUpperCase());
             setRoomKeyError('');
           }}
         />
         {roomKeyError && (
-          <small className="setup-error" role="alert">
+          <small id="setup-room-id-error" className="setup-error" role="alert">
             {roomKeyError}
           </small>
         )}
-      </label>
+      </div>
       <div className="setup-field">
         <span>{t('meeting.create.start_time')}</span>
         <div className="setup-datetime">
@@ -422,16 +425,19 @@ export function CreateMeetingDialog({
           />
         </div>
       </Section>
-      <Section
-        title={t('meeting.create.permanent')}
-        description={t('meeting.create.permanent_desc')}
-      >
-        <SwitchRow
-          label={t('meeting.create.permanent_switch')}
-          checked={permanent}
-          onChange={setPermanent}
-        />
-      </Section>
+      {/* A permanent room starts now: not when scheduling. */}
+      {!schedule && (
+        <Section
+          title={t('meeting.create.permanent')}
+          description={t('meeting.create.permanent_desc')}
+        >
+          <SwitchRow
+            label={t('meeting.create.permanent_switch')}
+            checked={permanent}
+            onChange={setPermanent}
+          />
+        </Section>
+      )}
       <Section
         title={t('meeting.create.co_host')}
         description={t('meeting.create.co_host_desc')}

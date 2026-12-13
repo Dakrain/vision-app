@@ -122,6 +122,17 @@
     word-break: break-word;
   }
 
+  &-tag {
+    flex: none;
+    padding: 2px 8px;
+    border-radius: 10px;
+    background: #fdecea;
+    color: #e5463f !important;
+    font-size: 12px;
+    line-height: 20px;
+    font-weight: 600;
+  }
+
   &-more {
     flex: none;
     display: flex;

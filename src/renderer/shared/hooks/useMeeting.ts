@@ -1,4 +1,5 @@
 /* eslint-disable @typescript-eslint/no-unused-vars */
+import { pickRoomSettings } from '@/shared/utils/meetingBranding';
 import i18n from '@/renderer/i18n';
 import { useAppDispatch, useAppSelector } from '@/renderer/store/hooks';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
@@ -1174,16 +1175,7 @@ export const useMeeting = () => {
   );
 
   // ---- Room permissions (host/co-host).
-  const pickSettings = (room?: RoomSettings): RoomSettings => ({
-    muteAllAudio: room?.muteAllAudio,
-    muteAllVideo: room?.muteAllVideo,
-    muteAllChat: room?.muteAllChat,
-    isRecording: room?.isRecording,
-    multipleShareScreen: room?.multipleShareScreen,
-    allowLivestream: room?.allowLivestream,
-    ticker: room?.ticker ?? '',
-    isPermanent: room?.isPermanent,
-  });
+  const pickSettings = pickRoomSettings;
   const updateRoomSettings = useCallback(
     async (change: RoomSettings) => {
       const result = await MeetingService.updateRoomSettings(

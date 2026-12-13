@@ -54,6 +54,7 @@ import { MEETING_USER_TABS } from './constants';
 import { RoomPermissions } from './components/RoomPermissions/RoomPermissions';
 import { MeetingBranding } from './components/MeetingBranding/MeetingBranding';
 import { TickerDialog } from './components/MeetingBranding/TickerDialog';
+import { meetingSettingsMenuKeys } from '@/shared/utils/meetingBranding';
 import { selectChats } from './store/selector';
 import './Meeting.scss';
 import {
@@ -1246,16 +1247,14 @@ function Meeting() {
               trigger={['click']}
               placement="top"
               menu={{
-                items: [
-                  { key: 'devices', label: t('meeting.toolbar.devices') },
-                  {
-                    key: 'virtualBackground',
-                    label: t('meeting.toolbar.background'),
-                  },
-                  ...(canManageMembers
-                    ? [{ key: 'ticker', label: t('meeting.ticker.menu') }]
-                    : []),
-                ],
+                items: meetingSettingsMenuKeys(canManageMembers).map((key) => ({
+                  key,
+                  label: {
+                    devices: t('meeting.toolbar.devices'),
+                    virtualBackground: t('meeting.toolbar.background'),
+                    ticker: t('meeting.ticker.menu'),
+                  }[key],
+                })),
                 onClick: ({ key }) => {
                   if (key === 'devices') setOpenDeviceSettings(true);
                   if (key === 'ticker') setOpenTickerDialog(true);

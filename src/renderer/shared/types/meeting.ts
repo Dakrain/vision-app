@@ -151,6 +151,8 @@ export interface MeetingListItem {
   status?: number;
   ownerId?: number;
   ownerFullName?: string;
+  /** 1 = permanent room: always going on; the host may delete it. */
+  isPermanent?: number;
 }
 
 export interface MeetingListPage {

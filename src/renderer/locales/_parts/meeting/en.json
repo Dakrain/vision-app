@@ -151,7 +151,8 @@
       "start_failed": "Couldn't start the meeting",
       "tab_live": "Live",
       "tab_upcoming": "Upcoming",
-      "topic": "Meeting topic"
+      "topic": "Meeting topic",
+      "permanent": "Permanent room"
     },
     "livestream": {
       "add": "+ Add destination",

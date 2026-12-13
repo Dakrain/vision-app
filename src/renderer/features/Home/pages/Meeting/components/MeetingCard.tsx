@@ -33,6 +33,8 @@ export const MeetingCard = memo(function MeetingCard({
     meeting.isHost === 1 || Number(meeting.role) === MeetingRole.HOST;
   const isLive = Number(meeting.status) === MeetingStatus.GOING_ON;
   const canStart = isHost && !isLive;
+  // A permanent room never ends, so it is always "going on".
+  const isPermanent = Number(meeting.isPermanent) === 1;
   // A scheduled meeting gets its real key only when it starts.
   const meetingKey =
     meeting.visionMeetingKey &&
@@ -45,8 +47,9 @@ export const MeetingCard = memo(function MeetingCard({
     ...(inviteUrl(meeting)
       ? [{ key: 'copy', label: t('meeting.list.copy_link') }]
       : []),
-    // A running meeting has to be ended first (the API refuses).
-    ...(isHost && !isLive
+    // A running meeting has to be ended first (the API refuses), except a
+    // permanent room: it never ends.
+    ...(isHost && (!isLive || isPermanent)
       ? [
           { type: 'divider' as const },
           { key: 'delete', label: t('meeting.list.delete'), danger: true },
@@ -90,6 +93,11 @@ export const MeetingCard = memo(function MeetingCard({
     <div className="meeting-card">
       <div className="meeting-card-header">
         <span className="meeting-card-title">{meeting.title}</span>
+        {isPermanent && (
+          <span className="meeting-card-tag">
+            {t('meeting.list.permanent')}
+          </span>
+        )}
         {menuItems.length > 0 && (
           <Dropdown
             trigger={['click']}

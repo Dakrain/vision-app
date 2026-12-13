@@ -151,7 +151,8 @@
       "start_failed": "无法开始会议",
       "tab_live": "进行中",
       "tab_upcoming": "即将开始",
-      "topic": "会议主题"
+      "topic": "会议主题",
+      "permanent": "固定房间"
     },
     "livestream": {
       "add": "+ 添加直播平台",

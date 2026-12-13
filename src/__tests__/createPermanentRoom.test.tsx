@@ -100,4 +100,52 @@ describe('CreateMeetingDialog: typed room ID + permanent room', () => {
       ),
     ).toBeInTheDocument();
   });
+
+  it('scheduling: no "keep the room open" (a permanent room starts now)', async () => {
+    await act(async () => {
+      render(<CreateMeetingDialog open schedule onClose={jest.fn()} />);
+    });
+    fireEvent.click(screen.getByRole('tab', { name: /Cài đặt/ }));
+    expect(
+      screen.queryByRole('switch', { name: 'Giữ phòng luôn mở' }),
+    ).not.toBeInTheDocument();
+  });
+
+  it('the typed ID is shown uppercase and capped at 20', async () => {
+    await open();
+    typeRoomId('abc');
+    const box = screen.getByLabelText('ID phòng (tuỳ chọn)');
+    expect(box).toHaveValue('ABC');
+    expect(box).toHaveAttribute('maxLength', '20');
+  });
+
+  it('fixing a refused ID clears the message', async () => {
+    await open();
+    typeRoomId('ab-1');
+    await submit();
+    expect(
+      screen.getByLabelText('ID phòng (tuỳ chọn)'),
+    ).toHaveAccessibleDescription(
+      'ID phòng chỉ gồm 4–20 chữ cái (không dấu) hoặc số',
+    );
+    typeRoomId('ab12');
+    expect(
+      screen.queryByText('ID phòng chỉ gồm 4–20 chữ cái (không dấu) hoặc số'),
+    ).not.toBeInTheDocument();
+  });
+
+  it('another server error: the usual "could not create", field untouched', async () => {
+    createMeeting.mockRejectedValue(
+      JSON.stringify({ response: { status: 500, data: { code: 'x' } } }),
+    );
+    await open();
+    await submit();
+    expect(
+      await screen.findByText(/Không thể tạo|không tạo được/i),
+    ).toBeInTheDocument();
+    expect(screen.getByLabelText('ID phòng (tuỳ chọn)')).not.toHaveAttribute(
+      'aria-invalid',
+      'true',
+    );
+  });
 });
