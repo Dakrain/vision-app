@@ -1,6 +1,7 @@
 /* eslint-disable @typescript-eslint/no-shadow */
 import { MeetingChat } from '@/renderer/shared/types/meeting';
-import { createSlice } from '@reduxjs/toolkit';
+import { createSlice, original } from '@reduxjs/toolkit';
+import { reuseUnchanged } from '@/renderer/shared/utils/meetingRoster';
 import {
   fetchAllMeetingData,
   fetchChats,
@@ -109,7 +110,12 @@ export const meetingSlice = createSlice({
       state.meetingDetail = action.payload;
     });
     builder.addCase(fetchMeetingUsers.fulfilled, (state, action) => {
-      state.meetingUsers = action.payload.rows ?? [];
+      // Polled every 5 s with a waiting room: an identical answer must not
+      // hand the meeting screen a new array.
+      state.meetingUsers = reuseUnchanged(
+        original(state.meetingUsers) ?? [],
+        action.payload.rows ?? [],
+      );
     });
     builder.addCase(updateUserConfig.pending, (state, action) => {
       const stateUser = state.meetingDetail?.user;

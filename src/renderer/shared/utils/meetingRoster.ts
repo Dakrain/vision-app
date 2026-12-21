@@ -45,6 +45,48 @@ export function unionPresence(
 }
 
 /**
+ * `next`, unless it holds exactly the same uids as `previous` (in any
+ * order) — then `previous` itself, so React state that didn't really change
+ * keeps its reference and nothing downstream re-renders.
+ */
+export function keepIfSameUids(previous: number[], next: number[]): number[] {
+  if (previous.length !== next.length) return next;
+  const known = new Set(previous);
+  return next.every((uid) => known.has(uid)) ? previous : next;
+}
+
+/** Structural equality for plain JSON-like values (API rows). */
+function deepEqual(a: unknown, b: unknown): boolean {
+  if (Object.is(a, b)) return true;
+  if (typeof a !== 'object' || typeof b !== 'object' || !a || !b) return false;
+  if (Array.isArray(a) !== Array.isArray(b)) return false;
+  const ka = Object.keys(a);
+  const kb = Object.keys(b);
+  if (ka.length !== kb.length) return false;
+  return ka.every((k) =>
+    deepEqual(
+      (a as Record<string, unknown>)[k],
+      (b as Record<string, unknown>)[k],
+    ),
+  );
+}
+
+/**
+ * A refetched list where every row equal (by position) to the previous one
+ * is the previous object, and the whole list is the previous array when
+ * nothing changed at all.
+ */
+export function reuseUnchanged<T>(previous: T[], next: T[]): T[] {
+  let changed = previous.length !== next.length;
+  const merged = next.map((row, i) => {
+    if (i < previous.length && deepEqual(previous[i], row)) return previous[i];
+    changed = true;
+    return row;
+  });
+  return changed ? merged : previous;
+}
+
+/**
  * The server set only ever changes on a fresh, available snapshot: an
  * unavailable one, or one too old to trust, keeps whatever was already
  * known (a 404/network error stops the poll entirely — that's on the
@@ -57,7 +99,7 @@ export function mergeServerSnapshot(
 ): number[] {
   if (!snapshot.available) return previous;
   if (now - snapshot.fetchedAt > SERVER_SNAPSHOT_MAX_AGE_MS) return previous;
-  return snapshot.uids;
+  return keepIfSameUids(previous, snapshot.uids);
 }
 
 /**

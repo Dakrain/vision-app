@@ -54,7 +54,9 @@ import { ensureMediaAccess } from '../utils/mediaAccess';
 import { ownerOfAgUid, parseAgUid } from '../utils/agoraUid';
 import {
   RtcRecoveryTracker,
+  keepIfSameUids,
   mergeServerSnapshot,
+  reuseUnchanged,
   sourcesOf,
   trustedMismatch,
   unionPresence,
@@ -629,7 +631,7 @@ export const useMeeting = () => {
           const uids = (members ?? [])
             .map((m) => Number(m))
             .filter((uid) => uid && uid !== selfAgUid);
-          setRtmUids(uids);
+          setRtmUids((prev) => keepIfSameUids(prev, uids));
           return undefined;
         })
         .catch(() => {});
@@ -649,7 +651,9 @@ export const useMeeting = () => {
       if (rosterDead.current) return;
       MeetingService.fetchRoster(id)
         .then((roster) => {
-          setRosterMembers(roster?.members ?? []);
+          setRosterMembers((prev) =>
+            reuseUnchanged(prev, roster?.members ?? []),
+          );
           const kindOf = new Map(
             (roster?.members ?? []).map((m) => [m.agUid, m.kind]),
           );

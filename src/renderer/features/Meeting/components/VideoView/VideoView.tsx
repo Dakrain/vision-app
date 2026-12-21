@@ -1,7 +1,7 @@
 import { Avatar } from '@/renderer/shared/components';
 import AgoraEngineService from '@/shared/services/Agora/AgoraEngineService';
 import Icon from 'assets/svg/icons';
-import { useLayoutEffect, useMemo, useRef } from 'react';
+import { memo, useLayoutEffect, useMemo, useRef } from 'react';
 import { useTranslation } from 'react-i18next';
 import {
   RenderModeType,
@@ -12,7 +12,7 @@ import {
 import { VideoViewProps } from './types';
 import './VideoView.scss';
 
-export function VideoView({
+function VideoViewBase({
   className,
   uid,
   isLocal,
@@ -140,3 +140,9 @@ export function VideoView({
     </div>
   );
 }
+
+/**
+ * Props are all primitives, and the meeting screen re-renders on every
+ * poll/speaker change: skip tiles whose own props didn't change.
+ */
+export const VideoView = memo(VideoViewBase);
