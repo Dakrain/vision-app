@@ -1,6 +1,6 @@
 import MeetingService from '@/shared/services/Meeting/MeetingService';
 import { createAsyncThunk } from '@reduxjs/toolkit';
-import { debounce } from 'lodash';
+import debounce from 'lodash/debounce';
 import { SendChatPayload, UpdateUserConfigPayload } from './types';
 
 export const fetchMeetingDetail = createAsyncThunk(

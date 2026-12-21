@@ -41,6 +41,7 @@
     width: 100%;
     height: 100%;
     position: absolute;
+    animation: home-page-enter 0.3s ease-in-out;
   }
 }
 
@@ -74,5 +75,23 @@
     font-size: 12px;
     color: #808080 !important;
     cursor: default;
+  }
+}
+
+// Tab switch: the new page slides in from the left and fades in.
+@keyframes home-page-enter {
+  from {
+    transform: translateX(-100px);
+    opacity: 0;
+  }
+  to {
+    transform: none;
+    opacity: 1;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .home-layout__page-container {
+    animation: none;
   }
 }

@@ -2,15 +2,7 @@ import i18n from '@/renderer/i18n';
 import AgoraEngineService from '@/shared/services/Agora/AgoraEngineService';
 import { IAudioFrameObserver } from 'agora-electron-sdk';
 import { notification } from 'antd';
-import {
-  AudioSample,
-  AudioSampleSource,
-  Mp4OutputFormat,
-  Output,
-  StreamTarget,
-  VideoSample,
-  VideoSampleSource,
-} from 'mediabunny';
+import type { Output } from 'mediabunny';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { getRecordingFolder } from '../utils/recordingPrefs';
 import { ensureScreenCaptureAccess } from '../utils/screenCapturePermission';
@@ -90,8 +82,18 @@ export function useMeetingRecorder(meetingTitle?: string) {
         } as unknown as boolean,
       });
 
+      // ~1 MB of muxer: loaded on the first recording, not at app launch.
+      const {
+        AudioSample,
+        AudioSampleSource,
+        Mp4OutputFormat,
+        Output: MediabunnyOutput,
+        StreamTarget,
+        VideoSample,
+        VideoSampleSource,
+      } = await import('mediabunny');
       const id: string = await ipcRenderer.invoke('recording:open', 'mp4');
-      const output = new Output({
+      const output = new MediabunnyOutput({
         // Fragmented: data is only appended, and a crash still leaves a
         // playable file up to the last fragment.
         format: new Mp4OutputFormat({ fastStart: 'fragmented' }),

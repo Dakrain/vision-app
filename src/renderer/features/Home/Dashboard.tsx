@@ -6,7 +6,6 @@ import {
   MenuItem,
 } from '@/shared/components/';
 import { Badge, Divider, Dropdown, Layout, notification } from 'antd';
-import { AnimatePresence, motion } from 'framer-motion';
 import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useDispatch, useSelector } from 'react-redux';
@@ -14,7 +13,6 @@ import { useNavigate } from 'react-router-dom';
 import { selectAuth } from '../../shared/store/auth/selector';
 import { useSocial } from '../../shared/social/SocialProvider';
 import { useUserSession } from '../../shared/hooks/useUserSession';
-import { PAGE_TRANSITION, PAGE_VARIANTS } from './constants';
 import './Dashboard.scss';
 import Chat from './pages/Chat/Chat';
 import Home from './pages/Home/Home';
@@ -135,19 +133,10 @@ function Dashboard() {
     })();
 
     return (
-      <AnimatePresence mode="wait">
-        <motion.div
-          key={page}
-          initial="enter"
-          animate="center"
-          exit="exit"
-          variants={PAGE_VARIANTS}
-          transition={PAGE_TRANSITION}
-          className="home-layout__page-container"
-        >
-          {content}
-        </motion.div>
-      </AnimatePresence>
+      // A new key remounts the container, replaying the slide-in (CSS).
+      <div key={page} className="home-layout__page-container">
+        {content}
+      </div>
     );
   };
 

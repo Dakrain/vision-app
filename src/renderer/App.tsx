@@ -1,3 +1,4 @@
+import { lazy, Suspense } from 'react';
 import { SocialProvider } from './shared/social/SocialProvider';
 import { CallProvider } from './shared/social/CallProvider';
 import { MemoryRouter as Router, Routes, Route } from 'react-router-dom';
@@ -12,7 +13,6 @@ import Register from './features/Auth/pages/Register/Register';
 import { LoadingOverlay } from './shared/components';
 import { DeepLinkHandler } from './shared/components/DeepLinkHandler';
 import Dashboard from './features/Home/Dashboard';
-import Meeting from './features/Meeting/Meeting';
 import MeetingLobby from './features/MeetingLobby/MeetingLobby';
 import SplashScreen from './features/Auth/pages/SplashScreen/SplashScreen';
 import {
@@ -23,6 +23,10 @@ import {
 } from './theme';
 
 configureStaticDialogs();
+
+// The meeting screen brings the RTM client and its ~2k-line hook: loaded
+// when a meeting opens, not at launch.
+const Meeting = lazy(() => import('./features/Meeting/Meeting'));
 
 export default function App() {
   const { i18n } = useTranslation();
@@ -43,7 +47,14 @@ export default function App() {
                 <Route path="/login" element={<Login />} />
                 <Route path="/register" element={<Register />} />
                 <Route path="/home" element={<Dashboard />} />
-                <Route path="/meeting" element={<Meeting />} />
+                <Route
+                  path="/meeting"
+                  element={
+                    <Suspense fallback={null}>
+                      <Meeting />
+                    </Suspense>
+                  }
+                />
                 <Route path="/meeting/lobby" element={<MeetingLobby />} />
               </Routes>
               <CallOverlay />
